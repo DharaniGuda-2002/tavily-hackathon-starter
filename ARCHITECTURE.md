@@ -16,7 +16,7 @@ The app never replaces 911. When there is a danger sign, it says to call 911 fir
 |---|---|---|
 | Now | "We're running the generator in the garage and feel dizzy" | Get to fresh air and call 911 |
 | Soon | "Power's out. Is my food still safe?" | Short official food-safety steps |
-| Plan | "It may be out overnight. Where can we stay warm?" | Live search for shelters and outage updates |
+| Plan | "It may be out overnight. Where can we stay warm?" | Shelters, outages and alerts that are open or active today |
 
 ## Architecture
 
@@ -28,29 +28,40 @@ Backend: safety rules --> danger sign? --> "Call 911 now" (shown at once)
       |
       v
 Claude: how urgent?
-      |-- now / soon --> quick Tavily search (saved copy if slow or down)
-      '-- plan --------> deeper Tavily search (shelters, outages, alerts)
+      |-- now / soon --> fast Tavily search (saved copy if slow or down)
+      '-- plan --------> status cache (kept fresh by the monitor below)
       |
       v
 Claude: short, ordered steps, using only those sources
       |
       v
 Check: every step has a source, or "Call 911 and follow the dispatcher"
+
+Monitor (every 15 min, separate process)
+  extract standing county shelter pages + NWS county alert pages
+  + Duke Energy news search --> Claude keeps only what is current
+  --> app/status_cache/<county>.json, each item with "as_of"
 ```
 
 The 911 warning comes from simple rules, so it does not wait for Claude or a search.
 
-Every level uses Tavily. For `now` and `soon`, run one fast search on the official sources. If it is slow or fails, use a copy of the official pages fetched earlier with Tavily extract. For `plan`, run several searches and extract the best pages.
+Every level uses Tavily, in three ways:
+
+- **Instructions** (`now`, `soon`): one `search_depth="fast"` search on the official sources (about 0.2s). If it fails, use the saved pages, built with Tavily `crawl`.
+- **Status** (`plan`): a monitor (the `tavily-monitor` skill) extracts known county pages, so `plan` answers come from a cache and are instant.
+- **Shelters**: the monitor turns those pages into rows (the `tavily-list` skill): name, address, hours, event date and source.
+
+See `FINDINGS.md` for the live API tests behind these choices.
 
 ## Who does what
 
 | Person | Owns | Delivers |
 |---|---|---|
-| 1. Interface | Web page | Text box, county picker, large step cards, 911 button, source links |
+| 1. Interface | Web page | Text box, county picker, large step cards, 911 button, source links, "checked at" times, replay label |
 | 2. Agent | Backend and Claude | `/ask` endpoint, urgency choice and answer writing, based on `quickstart/claude.py` |
-| 3. Safety | Rules and saved pages | Danger-sign list, saved copies of official outage, carbon monoxide and food-safety pages, source check |
-| 4. Local info | Tavily | Quick search for `now` and `soon`; deeper search for shelters, outages and weather alerts in Durham, Wake and Orange counties |
-| 5. Test and pitch | Quality and demo | Test questions with expected answers, backup recording, slides |
+| 3. Safety | Rules and saved pages | Danger-sign list, saved official pages built with Tavily crawl, source check |
+| 4. Local info | Tavily | Fast search for `now` and `soon`; the monitor, status cache and shelter rows for Durham, Wake and Orange counties |
+| 5. Test and pitch | Quality and demo | Test questions with expected answers, stale-shelter tests, backup recording, slides |
 
 ## Shared contract
 
@@ -70,22 +81,25 @@ Response:
 {
   "urgency": "soon",
   "call_911": false,
-  "steps": [{ "text": "...", "source_url": "..." }]
+  "replay": false,
+  "steps": [{ "text": "...", "source_url": "...", "as_of": null }]
 }
 ```
 
-`urgency` is `now`, `soon` or `plan`.
+`urgency` is `now`, `soon` or `plan`. `as_of` is when live information (shelters, alerts, outages) was last checked, as an ISO time; it is `null` for standing advice. `replay` is `true` when the server is showing a recorded storm (see Demo).
 
 A second endpoint, `POST /danger`, takes `{ "message": "..." }` and quickly returns `{ "call_911": true }` or `false` from the safety rules alone. The page calls it alongside `/ask`, so the 911 banner never waits for Claude or Tavily.
 
 ## Official sources only
 
-Limit Tavily to these with `include_domains`. Person 4 should confirm each one returns useful pages.
+Limit Tavily to these with `include_domains`. Each one was tested; see `FINDINGS.md`.
 
-- National: `ready.gov`, `cdc.gov`, `redcross.org`, `weather.gov`, `usfa.fema.gov`
-- State: `ncdps.gov`
-- Local: `durhamnc.gov`, `dconc.gov`, `raleighnc.gov`, `wake.gov`, `chapelhillnc.gov`, `orangecountync.gov`
-- Utility: `duke-energy.com`
+- National: `ready.gov`, `cdc.gov`, `redcross.org`, `weather.gov`, `usfa.fema.gov`, `foodsafety.gov`
+- State: `ncdps.gov`, `readync.gov`
+- Durham: `dconc.gov` (strongest), `durhamnc.gov`
+- Wake: `wake.gov`, `raleighnc.gov`
+- Orange: `orangecountync.gov`, `readyorange.org`, `chapelhillnc.gov`
+- Utility: `duke-energy.com` (useful results come from `news.duke-energy.com`; the outage map cannot be read)
 
 ## Rules for every answer
 
@@ -93,19 +107,24 @@ Limit Tavily to these with `include_domains`. Person 4 should confirm each one r
 - One idea per sentence, in everyday words
 - Every step has an official source link
 - If no source covers it: "Call 911 and follow the dispatcher"
+- **Never send someone to a shelter that is not confirmed open today.** County pages often show past storms without a year (for example "Saturday, Jan. 31"). Only items the monitor confirmed as current reach the answer, and the page shows when each was checked.
 
 ## Build order
 
 1. Person 1 builds the page against a fake response.
 2. Get the generator question working end to end.
-3. Add the deeper "plan" search.
+3. Run the monitor and serve `plan` answers from the status cache.
 4. Stop adding features and rehearse.
 
 ## Demo
 
 Run the three example questions in the table above, starting with the generator.
 
+On a calm day nothing is open, so the honest `plan` answer is "no shelters open right now". For the demo, start the server with `DEMO_REPLAY=1` to serve a recorded cache from the real 31 January 2026 storm, labelled as a replay on screen.
+
 ## Still open
 
 - Check the idea against the full judging rubric.
+- Confirm the NWS zone codes for each county (see `FINDINGS.md`).
+- Spanish answers: CDC Spanish pages search well. Extra, only if time allows.
 - Heat and kitchen fire scenarios are extras, only if time allows.
