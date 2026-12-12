@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The First 5 Minutes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ffffff;
+    --ink: #101418;
+    --red: #c40000;
+    --blue: #0a3d62;
+    --line: #9aa5b1;
+    --wash: #eef2f6;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 20px; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    line-height: 1.45;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding-bottom: 2rem;
+  }
+  :focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+
+  .call {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 4.2rem;
+    background: var(--red); color: #fff;
+    font-size: 1.7rem; font-weight: 700;
+    text-decoration: none;
+    border-bottom: 4px solid var(--ink);
+  }
+  .banner {
+    display: none;
+    align-items: center; justify-content: center; text-align: center;
+    min-height: 5.5rem; padding: 1rem;
+    background: var(--ink); color: #fff;
+    font-size: 1.9rem; font-weight: 700;
+    text-decoration: none;
+    border-bottom: 6px solid var(--red);
+  }
+  .banner.show { display: flex; }
+
+  main { padding: 1rem; }
+  h1 { font-size: 1.5rem; margin: 0.5rem 0 0.25rem; }
+  .lede { margin: 0 0 1rem; }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+  legend { font-weight: 700; margin-bottom: 0.4rem; padding: 0; }
+  .counties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .counties input { position: absolute; opacity: 0; }
+  .counties label {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 3.6rem; text-align: center;
+    border: 3px solid var(--ink); border-radius: 0.6rem;
+    font-weight: 700; cursor: pointer;
+  }
+  .counties input:checked + label { background: var(--ink); color: #fff; }
+  .counties input:focus-visible + label { outline: 4px solid var(--blue); outline-offset: 3px; }
+
+  label.field { display: block; font-weight: 700; margin-bottom: 0.4rem; }
+  textarea {
+    width: 100%; min-height: 7rem; padding: 0.75rem;
+    font: inherit; color: var(--ink); background: var(--paper);
+    border: 3px solid var(--ink); border-radius: 0.6rem; resize: vertical;
+  }
+  button {
+    font: inherit; font-weight: 700; cursor: pointer;
+    min-height: 3.6rem; padding: 0.5rem 1rem;
+    border-radius: 0.6rem; border: 3px solid var(--ink);
+    background: var(--paper); color: var(--ink);
+  }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  #send { width: 100%; margin-top: 0.75rem; font-size: 1.2rem; }
+
+  #loading { display: none; margin-top: 1.25rem; padding: 1rem; background: var(--wash); border-radius: 0.6rem; font-weight: 700; }
+  #loading.show { display: block; }
+
+  #error { display: none; margin-top: 1.25rem; padding: 1rem; border: 3px solid var(--red); border-radius: 0.6rem; font-weight: 700; }
+  #error.show { display: block; }
+
+  #steps { display: none; margin-top: 1.25rem; }
+  #steps.show { display: block; }
+  .progress { font-weight: 700; margin: 0 0 0.5rem; }
+  .card {
+    border: 3px solid var(--ink); border-radius: 0.8rem;
+    padding: 1.25rem; background: var(--paper);
+  }
+  .card p { font-size: 1.45rem; margin: 0 0 1rem; }
+  .card a { color: var(--blue); font-weight: 700; word-break: break-word; }
+  .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+  .nav button { font-size: 1.2rem; }
+  #fakeNote { margin: 0.5rem 1rem 0; font-size: 0.8rem; display: none; }
+  #fakeNote.show { display: block; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .banner.show { animation: pulse 1s ease-out 1; }
+    @keyframes pulse { from { filter: brightness(1.8); } to { filter: none; } }
+  }
+</style>
+</head>
+<body>
+
+<a class="call" href="tel:911">Call 911</a>
+<a class="banner" id="banner" href="tel:911" role="alert">Call 911 now</a>
+<p id="fakeNote">Fake mode: sample answers, no server.</p>
+
+<main>
+  <h1>The first 5 minutes</h1>
+  <p class="lede">Tell us what is happening. We show official steps while help is on the way.</p>
+
+  <fieldset>
+    <legend>Your county</legend>
+    <div class="counties">
+      <span><input type="radio" name="county" id="c-durham" value="Durham" checked><label for="c-durham">Durham</label></span>
+      <span><input type="radio" name="county" id="c-wake" value="Wake"><label for="c-wake">Wake</label></span>
+      <span><input type="radio" name="county" id="c-orange" value="Orange"><label for="c-orange">Orange</label></span>
+    </div>
+  </fieldset>
+
+  <label class="field" for="message">What is happening?</label>
+  <textarea id="message" placeholder="Example: Power is out. Is my food still safe?"></textarea>
+  <button id="send" class="primary" type="button">Send</button>
+
+  <div id="loading" role="status" aria-live="polite">Finding official steps...</div>
+  <div id="error" role="alert"></div>
+
+  <section id="steps" aria-live="polite" aria-label="Steps">
+    <p class="progress" id="progress"></p>
+    <div class="card" id="card" tabindex="-1">
+      <p id="stepText"></p>
+      <a id="stepSource" target="_blank" rel="noopener"></a>
+    </div>
+    <div class="nav">
+      <button id="back" type="button">Back</button>
+      <button id="next" type="button" class="primary">Next</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var FAKE = new URLSearchParams(location.search).get("fake") === "1";
+  var $ = function (id) { return document.getElementById(id); };
+  var steps = [], index = 0, runId = 0;
+
+  if (FAKE) $("fakeNote").classList.add("show");
+
+  // ---------- Fake mode (sample data; swap URLs for the ones Person 3/4 confirm) ----------
+  var SAMPLES = {
+    generator: {
+      urgency: "now", call_911: true,
+      steps: [
+        { text: "Go outside to fresh air now. Take everyone with you.", source_url: "https://www.cdc.gov/carbon-monoxide/" },
+        { text: "Call 911 from outside. Do not go back in.", source_url: "https://www.cdc.gov/carbon-monoxide/" },
+        { text: "Stay outside until firefighters say it is safe.", source_url: "https://www.ready.gov/power-outages" }
+      ]
+    },
+    food: {
+      urgency: "soon", call_911: false,
+      steps: [
+        { text: "Keep the fridge and freezer doors closed.", source_url: "https://www.ready.gov/power-outages" },
+        { text: "A closed fridge keeps food safe for about 4 hours.", source_url: "https://www.cdc.gov/food-safety/" },
+        { text: "Throw away fridge food that was above 40 degrees F for more than 2 hours.", source_url: "https://www.cdc.gov/food-safety/" }
+      ]
+    },
+    plan: {
+      urgency: "plan", call_911: false,
+      steps: [
+        { text: "Check your power company outage map for a restoration time.", source_url: "https://www.duke-energy.com/outages" },
+        { text: "Put on layers and stay in one room to keep warm.", source_url: "https://www.ready.gov/winter-weather" },
+        { text: "Check county pages for open warming shelters.", source_url: "https://www.redcross.org/get-help/disaster-relief-and-recovery-services/find-an-open-shelter.html" },
+        { text: "Never use a generator, grill or stove indoors for heat.", source_url: "https://www.cdc.gov/carbon-monoxide/" }
+      ]
+    },
+    unknown: {
+      urgency: "soon", call_911: false,
+      steps: [{ text: "Call 911 and follow the dispatcher.", source_url: "https://www.ready.gov/" }]
+    }
+  };
+
+  function pickSample(msg) {
+    var m = msg.toLowerCase();
+    if (/generator|garage|dizzy|carbon monoxide|smoke/.test(m)) return SAMPLES.generator;
+    if (/food|fridge|freezer|refrigerator/.test(m)) return SAMPLES.food;
+    if (/overnight|warm|shelter|stay|cold/.test(m)) return SAMPLES.plan;
+    return SAMPLES.unknown;
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function fakeRequest(path, body) {
+    if (path === "/danger") {
+      return wait(300).then(function () {
+        var danger = /not breathing|unconscious|dizzy|generator|garage|smoke|spreading fire|confused/.test(body.message.toLowerCase());
+        return { call_911: danger };
+      });
+    }
+    return wait(2000).then(function () { return pickSample(body.message); });
+  }
+
+  // ---------- Real requests ----------
+  function realRequest(path, body, timeoutMs) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, timeoutMs);
+    return fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctl.signal
+    }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).finally(function () { clearTimeout(timer); });
+  }
+  function request(path, body, timeoutMs) {
+    return FAKE ? fakeRequest(path, body) : realRequest(path, body, timeoutMs);
+  }
+
+  // ---------- UI ----------
+  function showBanner() { $("banner").classList.add("show"); }
+
+  function safeUrl(u) {
+    try { var x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : null; }
+    catch (e) { return null; }
+  }
+
+  function renderStep() {
+    var s = steps[index];
+    $("progress").textContent = "Step " + (index + 1) + " of " + steps.length;
+    $("stepText").textContent = s.text;
+    var link = $("stepSource"), url = safeUrl(s.source_url);
+    if (url) {
+      link.href = url;
+      link.textContent = "Source: " + new URL(url).hostname.replace(/^www\./, "");
+      link.style.display = "";
+    } else {
+      link.style.display = "none";
+    }
+    $("back").disabled = index === 0;
+    $("next").disabled = index === steps.length - 1;
+    $("card").focus();
+  }
+
+  function reset() {
+    $("banner").classList.remove("show");
+    $("error").classList.remove("show");
+    $("steps").classList.remove("show");
+    $("loading").classList.remove("show");
+  }
+
+  function send() {
+    var message = $("message").value.trim();
+    if (!message) { $("message").focus(); return; }
+    var county = document.querySelector('input[name="county"]:checked').value;
+    var id = ++runId;
+
+    reset();
+    $("loading").classList.add("show");
+    $("send").disabled = true;
+
+    // /danger runs on its own: the banner never waits for /ask.
+    // If it fails or times out, show the banner anyway (fail toward safety).
+    request("/danger", { message: message }, 3000).then(function (d) {
+      if (id === runId && d && d.call_911) showBanner();
+    }).catch(function () {
+      if (id === runId) showBanner();
+    });
+
+    request("/ask", { message: message, county: county }, 30000).then(function (r) {
+      if (id !== runId) return;
+      if (r.call_911) showBanner();
+      steps = (r.steps && r.steps.length) ? r.steps
+        : [{ text: "Call 911 and follow the dispatcher.", source_url: "" }];
+      index = 0;
+      $("loading").classList.remove("show");
+      $("steps").classList.add("show");
+      renderStep();
+    }).catch(function () {
+      if (id !== runId) return;
+      $("loading").classList.remove("show");
+      $("error").textContent = "We could not load steps. If anyone is in danger, call 911. Otherwise, press Send to try again.";
+      $("error").classList.add("show");
+    }).finally(function () {
+      if (id === runId) $("send").disabled = false;
+    });
+  }
+
+  $("send").addEventListener("click", send);
+  $("next").addEventListener("click", function () { if (index < steps.length - 1) { index++; renderStep(); } });
+  $("back").addEventListener("click", function () { if (index > 0) { index--; renderStep(); } });
+})();
+</script>
+</body>
+</html>
