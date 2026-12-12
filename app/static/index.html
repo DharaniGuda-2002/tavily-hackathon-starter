@@ -98,6 +98,9 @@
   }
   .card p { font-size: 1.45rem; margin: 0 0 1rem; }
   .card a { color: var(--blue); font-weight: 700; word-break: break-word; }
+  #stepMap { margin-top: 1rem; }
+  #stepMap iframe { display: block; width: 100%; height: 14rem; border: 3px solid var(--ink); border-radius: 0.6rem; }
+  #stepMap p { font-size: 1rem; margin: 0.5rem 0 0; }
   .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
   .nav button { font-size: 1.2rem; }
   #fakeNote { margin: 0.5rem 1rem 0; font-size: 0.8rem; display: none; }
@@ -140,6 +143,11 @@
     <div class="card" id="card" tabindex="-1">
       <p id="stepText"></p>
       <a id="stepSource" target="_blank" rel="noopener"></a>
+      <div id="stepMap" hidden>
+        <iframe id="mapFrame" title="Map of this place" loading="lazy" referrerpolicy="no-referrer"></iframe>
+        <p><a id="mapLink" target="_blank" rel="noopener"></a></p>
+        <p>Check that it is open before you go.</p>
+      </div>
     </div>
     <div class="nav">
       <button id="back" type="button">Back</button>
@@ -245,6 +253,16 @@
       link.style.display = "";
     } else {
       link.style.display = "none";
+    }
+    // A step with an address gets a map. Google's embed needs no key and no geocoding.
+    var addr = (s.address || "").trim(), q = encodeURIComponent(addr);
+    $("stepMap").hidden = !addr;
+    if (addr) {
+      $("mapFrame").src = "https://www.google.com/maps?q=" + q + "&output=embed";
+      $("mapLink").href = "https://www.google.com/maps/search/?api=1&query=" + q;
+      $("mapLink").textContent = "Open in Maps: " + addr;
+    } else {
+      $("mapFrame").removeAttribute("src");
     }
     $("back").disabled = index === 0;
     $("next").disabled = index === steps.length - 1;
