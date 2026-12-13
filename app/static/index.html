@@ -17,7 +17,7 @@
     --wash: #eef2f6;
   }
   * { box-sizing: border-box; }
-  html { font-size: 20px; }
+  html { font-size: 125%; }  /* percent, so the browser's text-size setting still applies */
   body {
     margin: 0;
     background: var(--paper);
@@ -47,6 +47,8 @@
     font-size: 1.9rem; font-weight: 700;
     text-decoration: none;
     border-bottom: 6px solid var(--red);
+    /* Sticks over the red bar, so "Call 911 now" stays on screen when the page scrolls to the steps. */
+    position: sticky; top: 0; z-index: 11;
   }
   .banner.show { display: flex; }
 
@@ -67,9 +69,12 @@
   .counties input:checked + label { background: var(--ink); color: #fff; }
   .counties input:focus-visible + label { outline: 4px solid var(--blue); outline-offset: 3px; }
 
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .quick button { padding: 0.25rem; font-size: 0.9rem; line-height: 1.2; }
+
   label.field { display: block; font-weight: 700; margin-bottom: 0.4rem; }
   textarea {
-    width: 100%; min-height: 7rem; padding: 0.75rem;
+    width: 100%; min-height: 4.5rem; padding: 0.75rem;
     font: inherit; color: var(--ink); background: var(--paper);
     border: 3px solid var(--ink); border-radius: 0.6rem; resize: vertical;
   }
@@ -89,7 +94,9 @@
   #error { display: none; margin-top: 1.25rem; padding: 1rem; border: 3px solid var(--red); border-radius: 0.6rem; font-weight: 700; }
   #error.show { display: block; }
 
-  #steps { display: none; margin-top: 1.25rem; }
+  /* scroll-margin: the steps land just under the sticky bar, or under the taller 911 banner. */
+  #steps { display: none; margin-top: 1.25rem; scroll-margin-top: 5rem; }
+  .banner.show ~ main #steps { scroll-margin-top: 6.75rem; }
   #steps.show { display: block; }
   .progress { font-weight: 700; margin: 0 0 0.5rem; }
   .card {
@@ -98,9 +105,14 @@
   }
   .card p { font-size: 1.45rem; margin: 0 0 1rem; }
   .card a { color: var(--blue); font-weight: 700; word-break: break-word; }
-  #stepMap { margin-top: 1rem; }
-  #stepMap iframe { display: block; width: 100%; height: 14rem; border: 3px solid var(--ink); border-radius: 0.6rem; }
-  #stepMap p { font-size: 1rem; margin: 0.5rem 0 0; }
+  #mapBox { margin-top: 1.5rem; }
+  #mapNote { font-weight: 700; margin: 0 0 0.5rem; }
+  /* isolation keeps Leaflet's z-indexes (400 to 1000) under the sticky Call 911 bar */
+  #map { height: 18rem; border: 3px solid var(--ink); border-radius: 0.6rem; isolation: isolate; }
+  #mapList { padding-left: 1.2rem; margin: 0.75rem 0 0; }
+  #mapList li { margin-bottom: 0.6rem; }
+  #mapList a { color: var(--blue); font-weight: 700; }
+  #mapBox .small { font-size: 0.9rem; margin: 0.25rem 0 0.5rem; }
   .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
   .nav button { font-size: 1.2rem; }
   #fakeNote { margin: 0.5rem 1rem 0; font-size: 0.8rem; display: none; }
@@ -131,9 +143,18 @@
     </div>
   </fieldset>
 
-  <label class="field" for="message">What is happening?</label>
-  <textarea id="message" placeholder="Example: Power is out. Is my food still safe?"></textarea>
-  <button id="send" class="primary" type="button">Send</button>
+  <fieldset>
+    <legend>Common questions</legend>
+    <div class="quick">
+      <button type="button" data-q="We're running the generator in the garage and feel dizzy">Generator, feel dizzy</button>
+      <button type="button" data-q="Power's out. Is my food still safe?">Is my food safe?</button>
+      <button type="button" data-q="It may be out overnight. Where can we stay warm?">Where to stay warm?</button>
+    </div>
+  </fieldset>
+
+  <label class="field" for="message">Or type what is happening</label>
+  <textarea id="message" enterkeyhint="send" placeholder="Example: Power is out. Is my food still safe?"></textarea>
+  <button id="send" class="primary" type="button">Get steps</button>
 
   <div id="loading" role="status" aria-live="polite">Finding official steps...</div>
   <div id="error" role="alert"></div>
@@ -143,15 +164,17 @@
     <div class="card" id="card" tabindex="-1">
       <p id="stepText"></p>
       <a id="stepSource" target="_blank" rel="noopener"></a>
-      <div id="stepMap" hidden>
-        <iframe id="mapFrame" title="Map of this place" loading="lazy" referrerpolicy="no-referrer"></iframe>
-        <p><a id="mapLink" target="_blank" rel="noopener"></a></p>
-        <p>Check that it is open before you go.</p>
-      </div>
     </div>
     <div class="nav">
       <button id="back" type="button">Back</button>
       <button id="next" type="button" class="primary">Next</button>
+    </div>
+    <div id="mapBox" hidden>
+      <p id="mapNote" role="status"></p>
+      <p class="small" id="mapLoc"></p>
+      <div id="map" role="region" aria-label="Map of your location and open shelters"></div>
+      <ul id="mapList"></ul>
+      <p class="small">Distances are straight-line. Check that a place is open before you go.</p>
     </div>
   </section>
 </main>
@@ -254,22 +277,168 @@
     } else {
       link.style.display = "none";
     }
-    // A step with an address gets a map. Google's embed needs no key and no geocoding.
-    var addr = (s.address || "").trim(), q = encodeURIComponent(addr);
-    $("stepMap").hidden = !addr;
-    if (addr) {
-      $("mapFrame").src = "https://www.google.com/maps?q=" + q + "&output=embed";
-      $("mapLink").href = "https://www.google.com/maps/search/?api=1&query=" + q;
-      $("mapLink").textContent = "Open in Maps: " + addr;
-    } else {
-      $("mapFrame").removeAttribute("src");
-    }
     $("back").disabled = index === 0;
-    $("next").disabled = index === steps.length - 1;
-    $("card").focus();
+    // On the last step, Next becomes the way back to the question box (no dead end).
+    $("next").textContent = index === steps.length - 1 ? "Ask again" : "Next";
+    // preventScroll: send() places the steps once; Next and Back must not make the page jump.
+    $("card").focus({ preventScroll: true });
+  }
+
+  // ---------- Map: your location and open shelters (Leaflet + OpenStreetMap) ----------
+  // The person's location stays in this browser. Only shelter addresses go to the geocoder.
+  var LEAFLET = "https://unpkg.com/leaflet@1.9.4/dist/leaflet";
+  var COUNTY_CENTER = { Durham: [35.994, -78.899], Wake: [35.78, -78.64], Orange: [36.06, -79.10] };
+  var TRIANGLE = "-79.4,36.3,-78.2,35.4"; // left,top,right,bottom: geocode only inside the three counties
+  var map = null, layer = null, geoCache = {}, leafletLoading = null;
+  // Shown when the answer names no place. From each county's own site, checked 12 Dec 2026.
+  var OFFICES = {
+    Durham: { name: "Durham Emergency Management (Emergency Operations Center)", address: "2422 Broad Street, Durham, NC",
+      phone: "919-560-8285", at: [36.0324, -78.9099] },
+    Wake: { name: "Wake County Emergency Management", address: "337 S. Salisbury St., Raleigh, NC 27601",
+      phone: "919-856-6480", at: [35.7759, -78.6399] },
+    Orange: { name: "Orange County Emergency Services", address: "510 Meadowlands Dr, Hillsborough, NC 27278",
+      phone: "919-245-6100", at: [36.0607, -79.0733] }
+  };
+
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    // Loaded only when a map is needed, so the 911 button never waits on this CDN.
+    leafletLoading = leafletLoading || new Promise(function (ok, fail) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = LEAFLET + ".css"; css.crossOrigin = "";
+      css.integrity = "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";
+      var js = document.createElement("script");
+      js.src = LEAFLET + ".js"; js.crossOrigin = "";
+      js.integrity = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH";
+      js.onload = ok;
+      js.onerror = function () { leafletLoading = null; fail(); };
+      document.head.appendChild(css);
+      document.head.appendChild(js);
+    });
+    return leafletLoading;
+  }
+
+  function myLocation() {
+    return new Promise(function (ok) {
+      if (!navigator.geolocation) return ok(null);
+      navigator.geolocation.getCurrentPosition(
+        function (p) { ok([p.coords.latitude, p.coords.longitude]); },
+        function () { ok(null); },
+        { timeout: 10000, maximumAge: 300000 });
+    });
+  }
+
+  // shortcut: public Nominatim, one request a second, fine for a demo; for real traffic, geocode on the server and cache.
+  function geocode(addr) {
+    if (geoCache[addr]) return Promise.resolve(geoCache[addr]);
+    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&bounded=1&viewbox=" +
+      TRIANGLE + "&q=" + encodeURIComponent(addr);
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 5000);
+    return fetch(url, { signal: ctl.signal }).then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (j) { return j && j[0] ? [Number(j[0].lat), Number(j[0].lon)] : null; })
+      .catch(function () { return null; })
+      .then(function (pt) { clearTimeout(timer); if (pt) geoCache[addr] = pt; return pt; });
+  }
+
+  function geocodeAll(addrs) {
+    var out = [];
+    return addrs.reduce(function (chain, a, i) {
+      return chain
+        .then(function () { return i && !geoCache[a] ? wait(1100) : null; })
+        .then(function () { return geocode(a); })
+        .then(function (pt) { out.push({ address: a, at: pt }); });  // at null: listed, not pinned
+    }, Promise.resolve()).then(function () { return out; });
+  }
+
+  function miles(a, b) {
+    var r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
+    var h = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.pow(Math.sin(dLon / 2), 2);
+    return 2 * 3958.8 * Math.asin(Math.sqrt(h));
+  }
+
+  function label(text) { var el = document.createElement("span"); el.textContent = text; return el; }
+
+  // me: undefined = still asking, null = location off or denied.
+  function drawMap(county, places, me) {
+    $("mapBox").hidden = false;
+    if (!map) {  // created only once its box is visible, or Leaflet sizes it to zero
+      map = L.map("map");
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+      layer = L.layerGroup().addTo(map);
+    }
+    map.invalidateSize();
+    layer.clearLayers();
+
+    var nearest = null, pts = [];
+    places.forEach(function (p) {
+      p.miles = me && p.at ? miles(me, p.at) : null;
+      if (p.miles != null && (!nearest || p.miles < nearest.miles)) nearest = p;
+    });
+    places.forEach(function (p) {
+      if (!p.at) return;
+      L.circleMarker(p.at, { radius: p === nearest ? 13 : 9, color: "#101418", weight: 3, fillColor: "#c40000", fillOpacity: 1 })
+        .bindTooltip(label(p.name || (p === nearest && places.length > 1 ? "Nearest: " : "") + p.address)).addTo(layer);
+      pts.push(p.at);
+    });
+    if (me) {
+      L.circleMarker(me, { radius: 9, color: "#ffffff", weight: 3, fillColor: "#0a3d62", fillOpacity: 1 })
+        .bindTooltip(label("You are here")).addTo(layer);
+      pts.push(me);
+    }
+    if (pts.length > 1) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
+    else map.setView(pts[0] || COUNTY_CENTER[county], pts.length ? 14 : 11);
+
+    $("mapNote").textContent = places.length && places[0].name ? "Your county emergency office"
+      : places.length === 1 ? "1 open place" : places.length + " open places";
+    $("mapLoc").textContent = me === undefined ? "Finding your location..."
+      : me === null ? "Your location is off, so distances are not shown. Showing " + county + " County."
+      : "The blue dot is you.";
+
+    var list = $("mapList");
+    list.textContent = "";
+    places.slice().sort(function (a, b) {
+      return (a.miles == null) - (b.miles == null) || (a.miles || 0) - (b.miles || 0);
+    }).forEach(function (p) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.textContent = (p === nearest && places.length > 1 ? "Nearest: " : "") + (p.name ? p.name + ", " : "") + p.address +
+        (p.miles != null ? ", about " + p.miles.toFixed(1) + " miles. " : ". ");
+      if (p.phone) {
+        var tel = document.createElement("a");
+        tel.href = "tel:" + p.phone.replace(/\D/g, ""); tel.textContent = "Call " + p.phone;
+        li.appendChild(tel); li.appendChild(document.createTextNode(" "));
+      }
+      // A text node, not textContent +=, which would delete the Call link above.
+      if (!p.at) { li.appendChild(document.createTextNode("Not shown on the map.")); list.appendChild(li); return; }
+      a.href = "https://www.openstreetmap.org/?mlat=" + p.at[0] + "&mlon=" + p.at[1] + "#map=17/" + p.at[0] + "/" + p.at[1];
+      a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open map";
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+  }
+
+  function showMap(urgency, county, id) {
+    var addrs = [];
+    steps.forEach(function (s) {
+      var a = (s.address || "").trim();
+      if (a && addrs.indexOf(a) < 0) addrs.push(a);
+    });
+    // No map for "now": the person should act, not read a map.
+    if (urgency === "now" || (urgency !== "plan" && !addrs.length)) return;
+    var places = null, me;
+    function draw() { if (id === runId && places) drawMap(county, places, me); }
+    loadLeaflet().then(function () {
+      if (addrs.length) geocodeAll(addrs).then(function (p) { places = p; draw(); });
+      else { places = [OFFICES[county]]; draw(); }
+      myLocation().then(function (m) { me = m; draw(); });
+    }).catch(function () { /* map library did not load: the steps still show */ });
   }
 
   function reset() {
+    $("mapBox").hidden = true;
+    if (layer) layer.clearLayers();
     $("banner").classList.remove("show");
     $("error").classList.remove("show");
     $("steps").classList.remove("show");
@@ -278,13 +447,24 @@
 
   function send() {
     var message = $("message").value.trim();
-    if (!message) { $("message").focus(); return; }
+    if (!message) {  // no reset(): an empty tap must not hide the steps or the 911 banner already showing
+      $("error").textContent = "Tap a common question, or type what is happening.";
+      $("error").classList.add("show");
+      $("error").scrollIntoView({ block: "nearest" });
+      $("message").focus();
+      return;
+    }
     var county = document.querySelector('input[name="county"]:checked').value;
     var id = ++runId;
 
     reset();
+    $("loading").textContent = "Finding official steps...";
     $("loading").classList.add("show");
+    $("loading").scrollIntoView({ block: "nearest" });  // a tap on a short screen must show that something started
     $("send").disabled = true;
+    setTimeout(function () {
+      if (id === runId) $("loading").textContent = "Still working. Reading official pages. If anyone is in danger, call 911.";
+    }, 8000);
 
     // /danger runs on its own: the banner never waits for /ask.
     // If it fails or times out, show the banner anyway (fail toward safety).
@@ -294,7 +474,8 @@
       if (id === runId) showBanner();
     });
 
-    request("/ask", { message: message, county: county }, 30000).then(function (r) {
+    // 60 s: a planning question (search, page extract, two model calls) can take close to a minute on the server.
+    request("/ask", { message: message, county: county }, 60000).then(function (r) {
       if (id !== runId) return;
       if (r.call_911) showBanner();
       steps = (r.steps && r.steps.length) ? r.steps
@@ -303,10 +484,12 @@
       $("loading").classList.remove("show");
       $("steps").classList.add("show");
       renderStep();
+      $("steps").scrollIntoView();  // the answer, with Back and Next, on screen without scrolling
+      showMap(r.urgency, county, id);
     }).catch(function () {
       if (id !== runId) return;
       $("loading").classList.remove("show");
-      $("error").textContent = "We could not load steps. If anyone is in danger, call 911. Otherwise, press Send to try again.";
+      $("error").textContent = "We could not load steps. If anyone is in danger, call 911. Otherwise, press Get steps to try again.";
       $("error").classList.add("show");
     }).finally(function () {
       if (id === runId) $("send").disabled = false;
@@ -314,7 +497,26 @@
   }
 
   $("send").addEventListener("click", send);
-  $("next").addEventListener("click", function () { if (index < steps.length - 1) { index++; renderStep(); } });
+  document.querySelector(".quick").addEventListener("click", function (e) {
+    var q = e.target.getAttribute("data-q");
+    if (!q || $("send").disabled) return;
+    $("message").value = q;
+    send();
+  });
+  // Remember the county for next time. try: storage can be blocked (private mode).
+  try {
+    var saved = document.querySelector('input[name="county"][value="' + localStorage.getItem("county") + '"]');
+    if (saved) saved.checked = true;
+    document.querySelector(".counties").addEventListener("change", function (e) { localStorage.setItem("county", e.target.value); });
+  } catch (e) {}
+  $("next").addEventListener("click", function () {
+    if (index < steps.length - 1) { index++; renderStep(); }
+    else { $("message").focus(); $("message").select(); }
+  });
+  // Enter sends, Shift+Enter makes a new line. isComposing: Enter that picks an IME word must not send.
+  $("message").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !$("send").disabled) { e.preventDefault(); send(); }
+  });
   $("back").addEventListener("click", function () { if (index > 0) { index--; renderStep(); } });
 })();
 </script>
