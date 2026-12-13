@@ -32,6 +32,16 @@ No Claude credits yet? One working key per team is enough: pair with a teammate 
 
 ## Where to start
 
+## Run The First 5 Minutes demo
+
+From the repository root, install dependencies once with `uv sync`, then run the whole web app with this one command:
+
+```bash
+uv run uvicorn app.server:app --reload --port 8000
+```
+
+Open `http://localhost:8000/?fake=1` for the labeled sample walkthrough, or `http://localhost:8000/` to use the connected API. Sample mode demonstrates the interface only; it does not call Claude or Tavily and does not provide live emergency information. The live API requires `ANTHROPIC_API_KEY`, `TAVILY_API_KEY`, and the safety/local-search backend modules described in `demo/missing.md`.
+
 | Folder / File | What's inside | Best for |
 |---|---|---|
 | [`quickstart/`](quickstart/) | Plain Python tool-calling loops using `anthropic` (`claude.py`) or `openai` on Nebius (`agent.py`) + `tavily-python` | Dropping into FastAPI, Slack/Discord bots, or custom scripts without an agent framework |

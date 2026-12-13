@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The First 5 Minutes</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #ffffff;
@@ -55,6 +52,12 @@
   main { padding: 1rem; }
   h1 { font-size: 1.5rem; margin: 0.5rem 0 0.25rem; }
   .lede { margin: 0 0 1rem; }
+  .demo-picks { display: grid; gap: 0.45rem; margin: -0.2rem 0 1rem; }
+  .demo-picks button { min-height: 2.8rem; text-align: left; font-size: 0.88rem; }
+  .mode { display: none; margin: 0.5rem 0 0; padding: 0.65rem; background: #fff3cd; border: 2px solid #775900; border-radius: 0.5rem; font-size: 0.8rem; }
+  .mode.show { display: block; }
+  .answer-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.7rem; font-size: 0.82rem; font-weight: 700; }
+  .badge { padding: 0.15rem 0.45rem; border: 1px solid var(--ink); border-radius: 999px; }
 
   fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
   legend { font-weight: 700; margin-bottom: 0.4rem; padding: 0; }
@@ -69,8 +72,6 @@
   .counties input:checked + label { background: var(--ink); color: #fff; }
   .counties input:focus-visible + label { outline: 4px solid var(--blue); outline-offset: 3px; }
 
-  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
-  .quick button { padding: 0.25rem; font-size: 0.9rem; line-height: 1.2; }
 
   label.field { display: block; font-weight: 700; margin-bottom: 0.4rem; }
   textarea {
@@ -118,6 +119,46 @@
   #fakeNote { margin: 0.5rem 1rem 0; font-size: 0.8rem; display: none; }
   #fakeNote.show { display: block; }
 
+  /* Refined product styling: calm surfaces, clear hierarchy, fewer demo-like controls. */
+  body { max-width: 34rem; background: #f2f5f8; padding: 0.25rem 0.65rem 2rem; }
+  .call { top: 0.35rem; min-height: 3.2rem; margin: 0.35rem 0 0; border: 0; border-radius: 0.75rem; font-size: 1.15rem; box-shadow: 0 4px 12px #11182724; }
+  .banner { display: none; align-items: stretch; flex-direction: column; justify-content: flex-start; text-align: left; min-height: auto; margin-top: 1rem; padding: 1rem; background: #fff1f0; color: #42100c; border: 2px solid #b42318; border-bottom-width: 2px; border-radius: 0.85rem; font-size: 1rem; }
+  .banner.show { display: flex; }
+  .banner-title { margin: 0 0 0.25rem; font-size: 1.25rem; }
+  .banner-copy { margin: 0 0 0.75rem; font-size: 0.9rem; }
+  .call-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
+  .banner .dial { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.45rem 0.9rem; border: 0; border-radius: 0.6rem; background: #b42318; color: white; font-size: 1.05rem; font-weight: 700; text-decoration: none; }
+  .banner .practice { min-height: 2.6rem; padding: 0.35rem 0.7rem; border: 1px solid #7f1d1d; border-radius: 0.55rem; background: #fff; color: #42100c; font-size: 0.78rem; }
+  .triage-toggle { display: inline-block; margin-top: 0.65rem; border: 0; padding: 0; min-height: 2rem; background: transparent; color: #0a3d62; text-decoration: underline; font-size: 0.82rem; }
+  .triage { display: none; margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid #d9a5a1; font-size: 0.82rem; }
+  .triage.show { display: block; }
+  .triage ul { margin: 0.25rem 0 0.5rem; padding-left: 1.2rem; }
+  .triage-item { margin: 0.65rem 0; padding: 0.6rem; border: 1px solid #e3c2bf; border-radius: 0.55rem; background: #fff; }
+  .triage-item p { margin: 0 0 0.35rem; font-weight: 700; }
+  .triage-item label { margin-right: 0.65rem; white-space: nowrap; }
+  .triage-item input { accent-color: #b42318; }
+  .triage-assess { min-height: 2.4rem; padding: 0.25rem 0.65rem; font-size: 0.82rem; }
+  .triage-outcome { display: none; margin-top: 0.55rem; font-weight: 700; }
+  .triage-outcome.show { display: block; }
+  .practice-result { display: none; margin-top: 0.7rem; padding: 0.65rem; border-radius: 0.5rem; background: #fff; font-size: 0.82rem; }
+  .practice-result.show { display: block; }
+  main { margin-top: 0.7rem; padding: 1.2rem; background: #fff; border: 1px solid #d8e0e8; border-radius: 1rem; box-shadow: 0 8px 28px #1f29370a; }
+  h1 { margin-top: 0.2rem; font-size: 1.65rem; letter-spacing: -0.025em; }
+  .lede { color: #3c4856; font-size: 0.94rem; }
+  .demo-picks { grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: -0.15rem 0 1rem; }
+  .demo-picks button { min-height: 3rem; padding: 0.55rem 0.7rem; border: 1px solid #cbd5df; border-radius: 0.65rem; color: #263646; background: #f8fafc; font-size: 0.78rem; }
+  .demo-picks button:hover { background: #eaf1f7; border-color: #73879a; }
+  .mode { margin: 0.45rem 0 0; padding: 0.35rem 0.55rem; border: 1px solid #d8e0e8; background: #f5f7fa; color: #4d5a67; font-size: 0.72rem; }
+  fieldset { margin-bottom: 0.85rem; }
+  .counties label { min-height: 2.9rem; border-width: 2px; border-radius: 0.55rem; font-size: 0.88rem; }
+  textarea { min-height: 6rem; border-width: 2px; border-color: #7a8794; border-radius: 0.65rem; font-size: 0.95rem; }
+  #send { min-height: 3.1rem; border-radius: 0.65rem; font-size: 1rem; }
+  .card { border-width: 2px; border-color: #d5dee7; border-radius: 0.8rem; background: #fbfcfd; }
+  .card p { font-size: 1.18rem; }
+  .answer-meta { font-size: 0.73rem; }
+  .badge { border-color: #cbd5df; background: #f5f7fa; }
+  @media (max-width: 440px) { .demo-picks { grid-template-columns: 1fr; } }
+
   @media (prefers-reduced-motion: no-preference) {
     .banner.show { animation: pulse 1s ease-out 1; }
     @keyframes pulse { from { filter: brightness(1.8); } to { filter: none; } }
@@ -127,12 +168,30 @@
 <body>
 
 <a class="call" href="tel:911">Call 911</a>
-<a class="banner" id="banner" href="tel:911" role="alert">Call 911 now</a>
-<p id="fakeNote">Fake mode: sample answers, no server.</p>
+<section class="banner" id="banner" role="alert" aria-labelledby="bannerTitle">
+  <h2 class="banner-title" id="bannerTitle">A danger sign may be present</h2>
+  <p class="banner-copy">If someone is in immediate danger, call 911 now. You decide when to place the call; this page will never dial automatically.</p>
+  <div class="call-actions">
+    <a class="dial" href="tel:911">Call 911 now</a>
+    <button class="practice" id="practiceCall" type="button" hidden>Practice call (simulation)</button>
+  </div>
+  <button class="triage-toggle" id="triageToggle" type="button" aria-expanded="false">Help me decide</button>
+  <div class="triage" id="triage">
+    <strong>A few quick safety checks</strong>
+    <div class="triage-item"><p>Is anyone unconscious, hard to wake, or not breathing normally?</p><label><input type="radio" name="q1" value="yes"> Yes</label><label><input type="radio" name="q1" value="no"> No</label><label><input type="radio" name="q1" value="unsure"> Unsure</label></div>
+    <div class="triage-item"><p>Is there severe chest pain, heavy bleeding, or confusion after heat exposure?</p><label><input type="radio" name="q2" value="yes"> Yes</label><label><input type="radio" name="q2" value="no"> No</label><label><input type="radio" name="q2" value="unsure"> Unsure</label></div>
+    <div class="triage-item"><p>Is fire or smoke spreading, or could a generator be causing carbon monoxide exposure?</p><label><input type="radio" name="q3" value="yes"> Yes</label><label><input type="radio" name="q3" value="no"> No</label><label><input type="radio" name="q3" value="unsure"> Unsure</label></div>
+    <button class="triage-assess" id="triageAssess" type="button">See guidance</button>
+    <p class="triage-outcome" id="triageOutcome" role="status" tabindex="-1"></p>
+    <p>These checks do not diagnose or rule out an emergency. The Call 911 button stays available, and no call is placed unless you tap it.</p>
+  </div>
+  <div class="practice-result" id="practiceResult" role="status" tabindex="-1">Practice simulation only. No phone call was placed. In a real emergency, tap “Call 911 now” to open your phone’s dialer.</div>
+</section>
+<p id="fakeNote" class="mode">Sample demo mode: responses are illustrative and do not use live search. Use the live app for current guidance.</p>
 
 <main>
   <h1>The first 5 minutes</h1>
-  <p class="lede">Tell us what is happening. We show official steps while help is on the way.</p>
+  <p class="lede">Share what is happening to see the next steps and official sources for your county.</p>
 
   <fieldset>
     <legend>Your county</legend>
@@ -143,14 +202,13 @@
     </div>
   </fieldset>
 
-  <fieldset>
-    <legend>Common questions</legend>
-    <div class="quick">
-      <button type="button" data-q="We're running the generator in the garage and feel dizzy">Generator, feel dizzy</button>
-      <button type="button" data-q="Power's out. Is my food still safe?">Is my food safe?</button>
-      <button type="button" data-q="It may be out overnight. Where can we stay warm?">Where to stay warm?</button>
-    </div>
-  </fieldset>
+  <p class="progress">Try an example</p>
+  <div class="demo-picks" aria-label="Example situations">
+    <button type="button" data-prompt="Generator in garage; someone feels dizzy" data-county="Durham">Generator / carbon monoxide</button>
+    <button type="button" data-prompt="Someone collapsed and is confused after working outside in the heat" data-county="Wake">Heat emergency</button>
+    <button type="button" data-prompt="A small grease fire started in a pan on the stove" data-county="Orange">Kitchen grease fire</button>
+    <button type="button" data-prompt="Power is out overnight. Where can we find current local help?" data-county="Wake">Outage and nearby help</button>
+  </div>
 
   <label class="field" for="message">Or type what is happening</label>
   <textarea id="message" enterkeyhint="send" placeholder="Example: Power is out. Is my food still safe?"></textarea>
@@ -160,6 +218,7 @@
   <div id="error" role="alert"></div>
 
   <section id="steps" aria-live="polite" aria-label="Steps">
+    <div class="answer-meta"><span id="urgencyBadge" class="badge"></span><span id="countyBadge" class="badge"></span><span id="replayBadge" class="badge" hidden>Replay</span><span id="asOfBadge" class="badge" hidden></span></div>
     <p class="progress" id="progress"></p>
     <div class="card" id="card" tabindex="-1">
       <p id="stepText"></p>
@@ -183,48 +242,67 @@
 (function () {
   var FAKE = new URLSearchParams(location.search).get("fake") === "1";
   var $ = function (id) { return document.getElementById(id); };
-  var steps = [], index = 0, runId = 0;
+  var steps = [], index = 0, runId = 0, urgency = "", replay = false, asOf = "";
 
-  if (FAKE) $("fakeNote").classList.add("show");
+  if (FAKE) {
+    $("fakeNote").classList.add("show");
+    $("practiceCall").hidden = false;
+  }
 
-  // ---------- Fake mode (sample data; swap URLs for the ones Person 3/4 confirm) ----------
+  // ---------- Sample mode (illustrative only; never represents live search) ----------
   var SAMPLES = {
-    generator: {
+    carbonMonoxide: {
       urgency: "now", call_911: true,
       steps: [
-        { text: "Go outside to fresh air now. Take everyone with you.", source_url: "https://www.cdc.gov/carbon-monoxide/" },
-        { text: "Call 911 from outside. Do not go back in.", source_url: "https://www.cdc.gov/carbon-monoxide/" },
-        { text: "Stay outside until firefighters say it is safe.", source_url: "https://www.ready.gov/power-outages" }
+        { text: "Get everyone outside to fresh air now. Do not re-enter the home.", source_url: "https://www.cdc.gov/carbon-monoxide/about/index.html" },
+        { text: "Call 911 from outside and tell the dispatcher a generator was running indoors.", source_url: "https://www.cdc.gov/carbon-monoxide/about/index.html" },
+        { text: "Wait outside until responders say it is safe to return.", source_url: "https://www.cdc.gov/carbon-monoxide/about/index.html" }
+      ]
+    },
+    heat: {
+      urgency: "now", call_911: true,
+      steps: [
+        { text: "Confusion or collapse in the heat can be an emergency. Call 911 now.", source_url: "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html" },
+        { text: "Move the person to a cooler place while help is on the way.", source_url: "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html" },
+        { text: "Follow the dispatcher’s instructions and stay with the person.", source_url: "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html" }
+      ]
+    },
+    greaseFire: {
+      urgency: "now", call_911: false,
+      steps: [
+        { text: "If the fire is spreading or you feel unsafe, leave and call 911.", source_url: "https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/cooking/" },
+        { text: "For a small pan fire, carefully slide a lid over the pan and turn off the burner if safe. Do not move the pan.", source_url: "https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/cooking/" },
+        { text: "Never put water on a grease fire. If it does not go out right away, leave.", source_url: "https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/cooking/" }
+      ]
+    },
+    outage: {
+      urgency: "plan", call_911: false, replay: true, as_of: "Recorded demo data — not live",
+      steps: [
+        { text: "Check official county emergency updates for current shelter or cooling-center information.", source_url: "https://www.wake.gov/departments-government/fire-services-emergency-management/emergency-management" },
+        { text: "Check Duke Energy for outage information. If the map is unavailable, use the utility’s official outage contact options.", source_url: "https://www.duke-energy.com/outages" },
+        { text: "Check National Weather Service Raleigh alerts for active local hazards.", source_url: "https://www.weather.gov/rah/" }
       ]
     },
     food: {
       urgency: "soon", call_911: false,
       steps: [
-        { text: "Keep the fridge and freezer doors closed.", source_url: "https://www.ready.gov/power-outages" },
-        { text: "A closed fridge keeps food safe for about 4 hours.", source_url: "https://www.cdc.gov/food-safety/" },
-        { text: "Throw away fridge food that was above 40 degrees F for more than 2 hours.", source_url: "https://www.cdc.gov/food-safety/" }
-      ]
-    },
-    plan: {
-      urgency: "plan", call_911: false,
-      steps: [
-        { text: "Check your power company outage map for a restoration time.", source_url: "https://www.duke-energy.com/outages" },
-        { text: "Put on layers and stay in one room to keep warm.", source_url: "https://www.ready.gov/winter-weather" },
-        { text: "Check county pages for open warming shelters.", source_url: "https://www.redcross.org/get-help/disaster-relief-and-recovery-services/find-an-open-shelter.html" },
-        { text: "Never use a generator, grill or stove indoors for heat.", source_url: "https://www.cdc.gov/carbon-monoxide/" }
+        { text: "Keep refrigerator and freezer doors closed as much as possible.", source_url: "https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" },
+        { text: "When in doubt, throw it out. Do not taste food to decide whether it is safe.", source_url: "https://www.cdc.gov/food-safety/foods/keep-food-safe-after-emergency.html" }
       ]
     },
     unknown: {
-      urgency: "soon", call_911: false,
-      steps: [{ text: "Call 911 and follow the dispatcher.", source_url: "https://www.ready.gov/" }]
+      urgency: "now", call_911: false,
+      steps: [{ text: "We do not have a verified step for this situation. If anyone may be in immediate danger, call 911. Otherwise contact your county's official emergency management office.", source_url: "https://www.ncdps.gov/our-organization/emergency-management" }]
     }
   };
 
   function pickSample(msg) {
     var m = msg.toLowerCase();
-    if (/generator|garage|dizzy|carbon monoxide|smoke/.test(m)) return SAMPLES.generator;
+    if (/generator|garage|dizzy|carbon monoxide/.test(m)) return SAMPLES.carbonMonoxide;
+    if (/heat|collapsed|confused|overheat|stroke|exhaustion/.test(m)) return SAMPLES.heat;
+    if (/grease|pan fire|kitchen fire/.test(m)) return SAMPLES.greaseFire;
     if (/food|fridge|freezer|refrigerator/.test(m)) return SAMPLES.food;
-    if (/overnight|warm|shelter|stay|cold/.test(m)) return SAMPLES.plan;
+    if (/power|outage|overnight|shelter|cooling center|local help/.test(m)) return SAMPLES.outage;
     return SAMPLES.unknown;
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -232,7 +310,7 @@
   function fakeRequest(path, body) {
     if (path === "/danger") {
       return wait(300).then(function () {
-        var danger = /not breathing|unconscious|dizzy|generator|garage|smoke|spreading fire|confused/.test(body.message.toLowerCase());
+        var danger = /not breathing|unconscious|dizzy|generator|garage|smoke|spreading fire|confused|collapsed|chest pain|not responsive/.test(body.message.toLowerCase());
         return { call_911: danger };
       });
     }
@@ -268,6 +346,11 @@
   function renderStep() {
     var s = steps[index];
     $("progress").textContent = "Step " + (index + 1) + " of " + steps.length;
+    $("urgencyBadge").textContent = "Urgency: " + (urgency || "review");
+    $("countyBadge").textContent = document.querySelector('input[name="county"]:checked').value + " County";
+    $("replayBadge").hidden = !replay;
+    $("asOfBadge").hidden = !asOf;
+    $("asOfBadge").textContent = asOf;
     $("stepText").textContent = s.text;
     var link = $("stepSource"), url = safeUrl(s.source_url);
     if (url) {
@@ -440,6 +523,10 @@
     $("mapBox").hidden = true;
     if (layer) layer.clearLayers();
     $("banner").classList.remove("show");
+    $("triage").classList.remove("show");
+    $("triageOutcome").classList.remove("show");
+    $("triageToggle").setAttribute("aria-expanded", "false");
+    $("practiceResult").classList.remove("show");
     $("error").classList.remove("show");
     $("steps").classList.remove("show");
     $("loading").classList.remove("show");
@@ -448,7 +535,7 @@
   function send() {
     var message = $("message").value.trim();
     if (!message) {  // no reset(): an empty tap must not hide the steps or the 911 banner already showing
-      $("error").textContent = "Tap a common question, or type what is happening.";
+      $("error").textContent = "Tap an example, or type what is happening.";
       $("error").classList.add("show");
       $("error").scrollIntoView({ block: "nearest" });
       $("message").focus();
@@ -478,6 +565,9 @@
     request("/ask", { message: message, county: county }, 60000).then(function (r) {
       if (id !== runId) return;
       if (r.call_911) showBanner();
+      urgency = r.urgency || "";
+      replay = Boolean(r.replay);
+      asOf = r.as_of || "";
       steps = (r.steps && r.steps.length) ? r.steps
         : [{ text: "Call 911 and follow the dispatcher.", source_url: "" }];
       index = 0;
@@ -497,12 +587,6 @@
   }
 
   $("send").addEventListener("click", send);
-  document.querySelector(".quick").addEventListener("click", function (e) {
-    var q = e.target.getAttribute("data-q");
-    if (!q || $("send").disabled) return;
-    $("message").value = q;
-    send();
-  });
   // Remember the county for next time. try: storage can be blocked (private mode).
   try {
     var saved = document.querySelector('input[name="county"][value="' + localStorage.getItem("county") + '"]');
@@ -516,6 +600,40 @@
   // Enter sends, Shift+Enter makes a new line. isComposing: Enter that picks an IME word must not send.
   $("message").addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !$("send").disabled) { e.preventDefault(); send(); }
+  });
+  $("triageToggle").addEventListener("click", function () {
+    var panel = $("triage"), opening = !panel.classList.contains("show");
+    panel.classList.toggle("show", opening);
+    $("triageToggle").setAttribute("aria-expanded", String(opening));
+    $("triageToggle").textContent = opening ? "Hide decision guide" : "Help me decide";
+  });
+  $("triageAssess").addEventListener("click", function () {
+    var answers = ["q1", "q2", "q3"].map(function (name) {
+      var choice = document.querySelector('input[name="' + name + '"]:checked');
+      return choice ? choice.value : "unanswered";
+    });
+    var outcome = $("triageOutcome");
+    if (answers.indexOf("yes") >= 0 || answers.indexOf("unsure") >= 0) {
+      outcome.textContent = "Based on those answers, call 911 now. Tap the Call 911 button above when you are ready; we will not call for you.";
+    } else if (answers.indexOf("unanswered") >= 0) {
+      outcome.textContent = "Please answer each check, or call 911 now if you are worried someone may be in danger.";
+    } else {
+      outcome.textContent = "No listed danger sign was selected. This cannot rule out an emergency. If you are worried or things get worse, call 911.";
+    }
+    outcome.classList.add("show");
+    outcome.focus();
+  });
+  $("practiceCall").addEventListener("click", function () {
+    $("practiceResult").classList.add("show");
+    $("practiceResult").focus();
+  });
+  document.querySelectorAll("[data-prompt]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      $("message").value = button.dataset.prompt;
+      var countyRadio = document.querySelector('input[name="county"][value="' + button.dataset.county + '"]');
+      if (countyRadio) countyRadio.checked = true;
+      $("message").focus();
+    });
   });
   $("back").addEventListener("click", function () { if (index > 0) { index--; renderStep(); } });
 })();
